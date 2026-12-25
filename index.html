@@ -8,7 +8,7 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    .safe-bottom { padding-bottom: 88px; }
+    .safe-bottom { padding-bottom: 80px; }
     ::-webkit-scrollbar { width: 0; height: 0; }
     .kop-editor:focus { outline: 2px solid #2563eb; }
   </style>
@@ -77,8 +77,8 @@
       key: 'sb_publishable_BML5_RWCA_Q-0YvQ0lsqgA_gPfOuHD-'
     };
 
-    const STORAGE_KEY = 'sman6_kesiswaan_v5';
-    const SESSION_KEY = 'sman6_session_v5';
+    const STORAGE_KEY = 'sman6_kesiswaan_fast_v6';
+    const SESSION_KEY = 'sman6_session_fast_v6';
 
     const DEFAULT_STATE = {
       settings: {
@@ -99,16 +99,15 @@
         loginBg: '',
         appBg: '',
         appBgColor: '#f1f5f9',
-        allowStudentPhotoUpload: true,
         yellowThreshold: 3,
         redThreshold: 5,
-        dataSiswaCols: ['nama', 'nisn', 'tempatLahir', 'tanggalLahir', 'kelas', 'jk'],
         roleAccess: {
           gurubk: ['dashboard', 'akun-siswa', 'prestasi', 'bk', 'kalender'],
           gurupiket: ['dashboard', 'akun-siswa', 'kesiangan', 'kalender'],
           guru: ['dashboard', 'akun-siswa', 'kalender']
         },
-        lastSyncAt: null
+        lastSyncAt: null,
+        pendingStudentsBulk: false
       },
       users: {
         superadmin: { role: 'superadmin', nama: 'Super Admin', pass: '123456' },
@@ -119,40 +118,14 @@
         { nip: '19800101', nama: 'Drs. Ahmad Guru (Contoh NIP)' }
       ],
       students: [
-        {
-          id: 'S1', no: 1, nama: 'A. FAHRI', nipd: '24251255', jk: 'L', nisn: '0086497619',
-          tempatLahir: 'PANDEGLANG', tanggalLahir: '2008-11-08', nik: '3601340810080001',
-          agama: 'Islam', alamat: 'Kp.Maja Barat', kecamatan: 'Kec. Majasari',
-          hp: '', email: '', namaAyah: 'Dama Saputra', namaIbu: 'ILAH',
-          kelas: 'XII-8', sekolahAsal: '', foto: ''
-        },
-        {
-          id: 'S2', no: 2, nama: 'ABDUL MAJID', nipd: '26271001', jk: 'L', nisn: '0129604707',
-          tempatLahir: 'Pandeglang', tanggalLahir: '2012-05-15', nik: '3601341505120002',
-          agama: 'Islam', alamat: 'Kp Cilaja', kecamatan: 'Kec. Majasari',
-          hp: '', email: '', namaAyah: 'SUPENDI', namaIbu: 'Yanah Mulyanah',
-          kelas: 'X-1', sekolahAsal: 'MTsS NURUL HIDAYAH CILAJA', foto: ''
-        },
-        {
-          id: 'S3', no: 3, nama: 'ABDUL ZABAR', nipd: '25261325', jk: 'L', nisn: '0107837820',
-          tempatLahir: 'PANDEGLANG', tanggalLahir: '2010-02-03', nik: '3601210302100002',
-          agama: 'Islam', alamat: 'Kp Cicadas', kecamatan: 'Kec. Pandeglang',
-          hp: '088219942344', email: '', namaAyah: 'RUDI HARYADI', namaIbu: 'SOLIHAT',
-          kelas: 'XI-8', sekolahAsal: 'SMPN 3 PANDEGLANG', foto: ''
-        }
+        { id: 'S1', no: 1, nama: 'A. FAHRI', nipd: '24251255', jk: 'L', nisn: '0086497619', tempatLahir: 'PANDEGLANG', tanggalLahir: '2008-11-08', nik: '3601340810080001', agama: 'Islam', alamat: 'Kp.Maja Barat', kecamatan: 'Kec. Majasari', hp: '', email: '', namaAyah: 'Dama Saputra', namaIbu: 'ILAH', kelas: 'XII-8', sekolahAsal: '' },
+        { id: 'S2', no: 2, nama: 'ABDUL MAJID', nipd: '26271001', jk: 'L', nisn: '0129604707', tempatLahir: 'Pandeglang', tanggalLahir: '2012-05-15', nik: '3601341505120002', agama: 'Islam', alamat: 'Kp Cilaja', kecamatan: 'Kec. Majasari', hp: '', email: '', namaAyah: 'SUPENDI', namaIbu: 'Yanah Mulyanah', kelas: 'X-1', sekolahAsal: 'MTsS NURUL HIDAYAH CILAJA' },
+        { id: 'S3', no: 3, nama: 'ABDUL ZABAR', nipd: '25261325', jk: 'L', nisn: '0107837820', tempatLahir: 'PANDEGLANG', tanggalLahir: '2010-02-03', nik: '3601210302100002', agama: 'Islam', alamat: 'Kp Cicadas', kecamatan: 'Kec. Pandeglang', hp: '088219942344', email: '', namaAyah: 'RUDI HARYADI', namaIbu: 'SOLIHAT', kelas: 'XI-8', sekolahAsal: 'SMPN 3 PANDEGLANG' }
       ],
-      kesiangan: [
-        { id: 'K1', studentId: 'S1', tanggal: new Date().toISOString().slice(0,10), jam: '07:15', alasan: 'Terlambat bangun', foto: '', updated_at: new Date().toISOString() }
-      ],
-      prestasi: [
-        { id: 'P1', studentId: 'S3', tanggal: new Date().toISOString().slice(0,10), namaLomba: 'Olimpiade Sains Kabupaten', tingkat: 'Kabupaten', juara: 'Juara 1', keterangan: 'Bidang Fisika', updated_at: new Date().toISOString() }
-      ],
-      bk: [
-        { id: 'B1', studentId: 'S2', tanggal: new Date().toISOString().slice(0,10), kategori: 'Konseling', kasus: 'Adaptasi Belajar', tindakLanjut: 'Bimbingan rutin', sp: 'Tidak Ada', fileSurat: '', keterangan: 'Siswa konsultasi kesulitan belajar', updated_at: new Date().toISOString() }
-      ],
-      kalender: [
-        { id: 'C1', tanggal: new Date().toISOString().slice(0,10), judul: 'Masa Pengenalan Lingkungan Sekolah', keterangan: 'Kegiatan awal tahun ajaran', updated_at: new Date().toISOString() }
-      ],
+      kesiangan: [],
+      prestasi: [],
+      bk: [],
+      kalender: [],
       syncQueue: []
     };
 
@@ -161,6 +134,8 @@
     let activePage = 'dashboard';
     let selectedStudentId = null;
     let isOnlineSyncing = false;
+    let dbLimit = 50;
+    let _saveTimer = null;
 
     const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
@@ -177,14 +152,24 @@
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    function saveState(immediate = false) {
       updateSyncBadge();
+      if (immediate) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return;
+      }
+      clearTimeout(_saveTimer);
+      _saveTimer = setTimeout(() => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }, 350);
     }
+
     function saveSession() {
       if (!currentUser) { localStorage.removeItem(SESSION_KEY); return; }
       localStorage.setItem(SESSION_KEY, JSON.stringify({ currentUser, activePage, selectedStudentId }));
     }
+
     function restoreSession() {
       try {
         const raw = localStorage.getItem(SESSION_KEY);
@@ -216,25 +201,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
-    }
-    function compressImage(file, maxW = 320, quality = 0.55) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            let w = img.width, h = img.height;
-            if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2000);
     }
 
     function getSupabaseCreds() {
@@ -244,11 +211,11 @@
       };
     }
 
-    // ================= OFFLINE-FIRST MULTI-DEVICE SYNC (BATCH + PAGINATION) =================
+    // ================= OFFLINE-FIRST FAST SYNC =================
     function enqueueSync(table, action, payload) {
       state.syncQueue.push({ id: uid('Q'), table, action, payload, ts: Date.now() });
       saveState();
-      if (navigator.onLine) syncWithSupabase();
+      if (navigator.onLine) syncWithSupabase(true);
     }
 
     function updateSyncBadge() {
@@ -262,7 +229,7 @@
       if (loginStatus) {
         loginStatus.textContent = sbReady
           ? (online ? 'Terhubung Cloud Supabase ✓' : 'Offline — Akan sinkron otomatis')
-          : 'Mode Lokal (Isi SUPABASE_CONFIG di kode)';
+          : 'Mode Lokal';
       }
       if (!badge) return;
       if (!sbReady) {
@@ -299,17 +266,44 @@
       return all;
     }
 
-    async function syncWithSupabase(silent = true) {
+    async function bulkPushStudents(students) {
+      const { url, key } = getSupabaseCreds();
+      if (!url || !key || !navigator.onLine) return false;
+      const headers = { 'apikey': key, 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' };
+      const payloadAll = students.map(s => ({
+        id: s.id, no: s.no, nama: s.nama, nipd: s.nipd, jk: s.jk, nisn: s.nisn,
+        tempat_lahir: s.tempatLahir, tanggal_lahir: s.tanggalLahir, nik: s.nik || '',
+        agama: s.agama || '', alamat: s.alamat, kecamatan: s.kecamatan, hp: s.hp || '',
+        email: s.email || '', nama_ayah: s.namaAyah || '', nama_ibu: s.namaIbu || '',
+        kelas: s.kelas, sekolah_asal: s.sekolahAsal || '', updated_at: new Date().toISOString()
+      }));
+      for (let i = 0; i < payloadAll.length; i += 200) {
+        const batch = payloadAll.slice(i, i + 200);
+        const res = await fetch(`${url}/rest/v1/students`, { method: 'POST', headers, body: JSON.stringify(batch) });
+        if (!res.ok) throw new Error(await res.text());
+      }
+      return true;
+    }
+
+    async function syncWithSupabase(silent = true, fullPull = false) {
       const { url, key } = getSupabaseCreds();
       if (!url || !key || !navigator.onLine || isOnlineSyncing) return;
       isOnlineSyncing = true;
       updateSyncBadge();
       const headers = { 'apikey': key, 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' };
+      let changed = false;
       try {
-        // 1. PUSH Queue dalam BATCH 200 per tabel
+        // 1. Jika ada bulk students pending dari import Excel
+        if (state.settings.pendingStudentsBulk && state.students.length) {
+          await bulkPushStudents(state.students);
+          state.settings.pendingStudentsBulk = false;
+          changed = true;
+          saveState(true);
+        }
+
+        // 2. PUSH antrean perubahan
         const queueCopy = [...state.syncQueue];
-        const upsertsByTable = {};
-        const deletes = [];
+        const upsertsByTable = {}, deletes = [];
         queueCopy.forEach(item => {
           if (item.action === 'upsert') {
             if (!upsertsByTable[item.table]) upsertsByTable[item.table] = [];
@@ -321,108 +315,124 @@
           const val = item.payload[pk];
           await fetch(`${url}/rest/v1/${item.table}?${pk}=eq.${encodeURIComponent(val)}`, { method: 'DELETE', headers });
           state.syncQueue = state.syncQueue.filter(q => q.id !== item.id);
-          saveState();
+          changed = true;
         }
         for (const table of Object.keys(upsertsByTable)) {
           const items = upsertsByTable[table];
           for (let i = 0; i < items.length; i += 200) {
             const batch = items.slice(i, i + 200);
-            const payloadArr = batch.map(x => x.payload);
             const res = await fetch(`${url}/rest/v1/${table}`, {
               method: 'POST',
               headers: { ...headers, 'Prefer': 'resolution=merge-duplicates' },
-              body: JSON.stringify(payloadArr)
+              body: JSON.stringify(batch.map(x => x.payload))
             });
             if (res.ok) {
               const ids = new Set(batch.map(x => x.id));
               state.syncQueue = state.syncQueue.filter(q => !ids.has(q.id));
-              saveState();
-            } else {
-              console.warn('Batch error tabel', table, await res.text());
+              changed = true;
             }
           }
         }
+        if (changed) saveState(true);
 
-        // 2. PULL DELTA (hanya yang baru) + full jika belum pernah sync
-        const since = state.settings.lastSyncAt;
+        // 3. PULL data
+        const since = fullPull ? null : state.settings.lastSyncAt;
         const [rStudents, rKes, rPres, rBk, rKal, rGuru, rSet] = await Promise.all([
           fetchAllRows(url, key, 'students', since),
-          fetchAllRows(url, key, 'kesiangan', since),
-          fetchAllRows(url, key, 'prestasi', since),
-          fetchAllRows(url, key, 'bk', since),
-          fetchAllRows(url, key, 'kalender', since),
+          fetchAllRows(url, key, 'kesiangan', null),
+          fetchAllRows(url, key, 'prestasi', null),
+          fetchAllRows(url, key, 'bk', null),
+          fetchAllRows(url, key, 'kalender', null),
           fetchAllRows(url, key, 'gurus', null),
           fetchAllRows(url, key, 'app_settings', null)
         ]);
 
-        // Merge siswa: update yang ada, tambah yang baru (jangan timpa yang masih di antrean)
-        const pendingIds = new Set(state.syncQueue.filter(q => q.table === 'students').map(q => q.payload.id));
+        const pendingStudentIds = new Set(state.syncQueue.filter(q => q.table === 'students').map(q => q.payload.id));
         if (Array.isArray(rStudents) && rStudents.length) {
-          const map = new Map(state.students.map(s => [s.id, s]));
-          rStudents.forEach(rs => {
-            if (pendingIds.has(rs.id)) return;
-            map.set(rs.id, {
-              id: rs.id, no: rs.no || map.get(rs.id)?.no || 0, nama: rs.nama || '', nipd: rs.nipd || '',
+          if (fullPull || state.students.length < 10) {
+            state.students = rStudents.map((rs, i) => ({
+              id: rs.id, no: rs.no || i + 1, nama: rs.nama || '', nipd: rs.nipd || '',
               jk: rs.jk || 'L', nisn: rs.nisn || '', tempatLahir: rs.tempat_lahir || '',
               tanggalLahir: rs.tanggal_lahir || '', nik: rs.nik || '', agama: rs.agama || '',
               alamat: rs.alamat || '', kecamatan: rs.kecamatan || '', hp: rs.hp || '',
               email: rs.email || '', namaAyah: rs.nama_ayah || '', namaIbu: rs.nama_ibu || '',
-              kelas: rs.kelas || '-', sekolahAsal: rs.sekolah_asal || '', foto: rs.foto || ''
+              kelas: rs.kelas || '-', sekolahAsal: rs.sekolah_asal || ''
+            }));
+            changed = true;
+          } else {
+            const map = new Map(state.students.map(s => [s.id, s]));
+            rStudents.forEach(rs => {
+              if (pendingStudentIds.has(rs.id)) return;
+              map.set(rs.id, {
+                id: rs.id, no: rs.no || map.get(rs.id)?.no || 0, nama: rs.nama || '', nipd: rs.nipd || '',
+                jk: rs.jk || 'L', nisn: rs.nisn || '', tempatLahir: rs.tempat_lahir || '',
+                tanggalLahir: rs.tanggal_lahir || '', nik: rs.nik || '', agama: rs.agama || '',
+                alamat: rs.alamat || '', kecamatan: rs.kecamatan || '', hp: rs.hp || '',
+                email: rs.email || '', namaAyah: rs.nama_ayah || '', namaIbu: rs.nama_ibu || '',
+                kelas: rs.kelas || '-', sekolahAsal: rs.sekolah_asal || ''
+              });
             });
-          });
-          state.students = Array.from(map.values());
+            state.students = Array.from(map.values());
+            changed = true;
+          }
         }
         if (Array.isArray(rKes) && rKes.length) {
           const map = new Map(state.kesiangan.map(x => [x.id, x]));
-          rKes.forEach(k => map.set(k.id, { id: k.id, studentId: k.student_id, tanggal: k.tanggal, jam: k.jam, alasan: k.alasan || '', foto: k.foto || '' }));
+          rKes.forEach(k => map.set(k.id, { id: k.id, studentId: k.student_id, tanggal: k.tanggal, jam: k.jam, alasan: k.alasan || '' }));
           state.kesiangan = Array.from(map.values());
+          changed = true;
         }
         if (Array.isArray(rPres) && rPres.length) {
           const map = new Map(state.prestasi.map(x => [x.id, x]));
           rPres.forEach(p => map.set(p.id, { id: p.id, studentId: p.student_id, tanggal: p.tanggal, namaLomba: p.nama_lomba, tingkat: p.tingkat, juara: p.juara, keterangan: p.keterangan || '' }));
           state.prestasi = Array.from(map.values());
+          changed = true;
         }
         if (Array.isArray(rBk) && rBk.length) {
           const map = new Map(state.bk.map(x => [x.id, x]));
-          rBk.forEach(b => map.set(b.id, { id: b.id, studentId: b.student_id, tanggal: b.tanggal, kategori: b.kategori, kasus: b.kasus, tindakLanjut: b.tindak_lanjut, sp: b.sp, fileSurat: b.file_surat || '', keterangan: b.keterangan || '' }));
+          rBk.forEach(b => map.set(b.id, { id: b.id, studentId: b.student_id, tanggal: b.tanggal, kategori: b.kategori, kasus: b.kasus, tindakLanjut: b.tindak_lanjut, sp: b.sp, keterangan: b.keterangan || '' }));
           state.bk = Array.from(map.values());
+          changed = true;
         }
         if (Array.isArray(rKal) && rKal.length) {
           const map = new Map(state.kalender.map(x => [x.id, x]));
           rKal.forEach(c => map.set(c.id, { id: c.id, tanggal: c.tanggal, judul: c.judul, keterangan: c.keterangan || '' }));
           state.kalender = Array.from(map.values());
+          changed = true;
         }
         if (Array.isArray(rGuru) && rGuru.length) {
           state.gurus = rGuru.map(g => ({ nip: g.nip, nama: g.nama }));
+          changed = true;
         }
         if (Array.isArray(rSet) && rSet.length && rSet[0]?.data) {
           const remoteData = typeof rSet[0].data === 'string' ? JSON.parse(rSet[0].data) : rSet[0].data;
           state.settings = { ...state.settings, ...remoteData };
+          changed = true;
         }
 
         state.settings.lastSyncAt = new Date().toISOString();
-        saveState();
+        saveState(true);
         if (currentUser) {
-          renderPage();
+          if (changed || fullPull || !silent) renderPage();
           if (!silent) showToast(`Sync selesai ✓ (${state.students.length} siswa)`);
         }
       } catch (err) {
         console.warn('Sync error:', err);
-        if (!silent) showToast('Sync gagal: cek koneksi/RLS Supabase');
+        if (!silent) showToast('Sync gagal: periksa koneksi Supabase');
       } finally {
         isOnlineSyncing = false;
         updateSyncBadge();
       }
     }
 
-    window.addEventListener('online', () => { updateSyncBadge(); syncWithSupabase(); });
+    window.addEventListener('online', () => { updateSyncBadge(); syncWithSupabase(true, true); });
     window.addEventListener('offline', () => updateSyncBadge());
-    window.addEventListener('focus', () => { if (navigator.onLine) syncWithSupabase(); });
-    setInterval(() => { if (navigator.onLine && currentUser) syncWithSupabase(true); }, 8000);
+    window.addEventListener('focus', () => { if (navigator.onLine && currentUser) syncWithSupabase(true, false); });
+    setInterval(() => { if (navigator.onLine && currentUser) syncWithSupabase(true, false); }, 30000);
 
     function manualSync() {
-      if (!navigator.onLine) return showToast('Perangkat offline. Data tersimpan lokal.');
-      syncWithSupabase(false);
+      if (!navigator.onLine) return showToast('Perangkat offline.');
+      syncWithSupabase(false, true);
     }
 
     // ================= THEME & LOGOS =================
@@ -488,7 +498,7 @@
       saveSession();
       renderNav();
       renderPage();
-      if (navigator.onLine) syncWithSupabase(true);
+      if (navigator.onLine) syncWithSupabase(true, false);
     }
 
     function logout() {
@@ -502,7 +512,7 @@
 
     function getAllowedPages() {
       if (!currentUser) return [];
-      if (currentUser.role === 'superadmin') return ['dashboard', 'akun-siswa', 'kesiangan', 'prestasi', 'bk', 'database', 'data-siswa', 'kalender', 'setting'];
+      if (currentUser.role === 'superadmin') return ['dashboard', 'akun-siswa', 'kesiangan', 'prestasi', 'bk', 'database', 'kalender', 'setting'];
       if (currentUser.role === 'siswa') return ['akun-siswa', 'kalender'];
       return state.settings.roleAccess[currentUser.role] || ['dashboard', 'akun-siswa', 'kalender'];
     }
@@ -514,15 +524,13 @@
       'prestasi': { label: 'Prestasi', icon: '🏆' },
       'bk': { label: 'BK / SP', icon: '📋' },
       'database': { label: 'Database', icon: '🗄️' },
-      'data-siswa': { label: 'Data Siswa', icon: '🎓' },
       'kalender': { label: 'Kalender', icon: '📅' },
       'setting': { label: 'Setting', icon: '⚙️' }
     };
 
     function renderNav() {
       const pages = getAllowedPages();
-      const nav = document.getElementById('nav-items');
-      nav.innerHTML = pages.map(p => `
+      document.getElementById('nav-items').innerHTML = pages.map(p => `
         <button onclick="switchPage('${p}')" class="flex flex-col items-center px-2 py-1 rounded-lg text-[9px] font-medium ${activePage===p ? 'text-blue-600 bg-blue-50 font-bold' : 'text-slate-500'}">
           <span class="text-base leading-none mb-0.5">${PAGE_META[p].icon}</span>
           <span>${PAGE_META[p].label}</span>
@@ -598,7 +606,6 @@
       else if (type === 'prestasi') printPrestasi(orient);
       else if (type === 'bk') printBK(orient);
       else if (type === 'database') printDatabase(orient);
-      else if (type === 'data-siswa') printDataSiswa(orient);
       else if (type === 'kalender') printKalender(orient);
     }
 
@@ -616,8 +623,7 @@
       `;
     }
 
-    // Format 3 TTD (Opsi A): Kiri Wakasek, Kanan Wali Kelas, Bawah Kepsek
-    function buildTtd3Role(waliKelasObj = null, includeWali = true) {
+    function buildTtd3Role(waliKelasObj = null) {
       const s = state.settings;
       const now = new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
       const wak = s.wakasekKesiswaan || { nama: '', nip: '' };
@@ -634,7 +640,7 @@
             </div>
             <div style="width:44%; text-align:center;">
               <div>${escapeHtml(s.ttdKota || 'Pandeglang')}, ${now}</div>
-              <div>${includeWali ? 'Wali Kelas' : ''}</div>
+              <div>Wali Kelas</div>
               <div style="height:48px;"></div>
               <div style="font-weight:bold; text-decoration:underline;">${escapeHtml(wali.nama || '..............................')}</div>
               <div>${escapeHtml(wali.nip || '')}</div>
@@ -651,7 +657,6 @@
       `;
     }
 
-    // Format 4 TTD (BK): Kiri Atas Wali Kelas, Kanan Atas Koordinator BK, Kanan Bawah Wakasek, Kiri Bawah Kepsek
     function buildTtd4Role(waliKelasObj = null) {
       const s = state.settings;
       const now = new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
@@ -696,7 +701,6 @@
       `;
     }
 
-    // Format 2 TTD (Prestasi): Kiri Kepsek, Kanan Wakasek
     function buildTtd2Role() {
       const s = state.settings;
       const now = new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
@@ -725,7 +729,6 @@
     function printReport(title, subtitle, bodyHtml, orient = 'portrait', customTtdHtml = '') {
       const win = window.open('', '_blank', 'width=900,height=700');
       if (!win) return showToast('Izinkan pop-up untuk mencetak.');
-      const s = state.settings;
       const defaultTtd = customTtdHtml || buildTtd3Role();
       win.document.write(`
         <!DOCTYPE html>
@@ -772,17 +775,16 @@
       else if (activePage === 'prestasi') el.innerHTML = renderPrestasi();
       else if (activePage === 'bk') el.innerHTML = renderBK();
       else if (activePage === 'database') el.innerHTML = renderDatabase();
-      else if (activePage === 'data-siswa') el.innerHTML = renderDataSiswa();
       else if (activePage === 'kalender') el.innerHTML = renderKalender();
       else if (activePage === 'setting') el.innerHTML = renderSetting();
     }
 
-    // Student Picker (Hanya muncul saat mengetik >= 1 huruf)
+    // Student Picker (Hanya muncul saat mengetik)
     function studentPickerHtml(prefix) {
       return `
         <div class="border rounded-xl bg-white overflow-hidden mt-1">
           <input id="${prefix}-search" type="text" placeholder="🔍 Ketik nama depan/tengah/belakang/NISN..." oninput="filterPicker('${prefix}', this.value)" class="w-full px-2.5 py-2 text-xs bg-slate-50" />
-          <input type="hidden" id="${prefix}-val" value="${selectedStudentId && prefix==='akun' ? selectedStudentId : ''}" />
+          <input type="hidden" id="${prefix}-val" />
           <div id="${prefix}-selected" class="hidden px-2.5 py-1.5 bg-green-50 text-green-800 font-semibold text-xs border-t"></div>
           <div id="${prefix}-list" class="max-h-36 overflow-y-auto"></div>
         </div>
@@ -800,7 +802,7 @@
         (s.nama||'').toLowerCase().includes(term) ||
         (s.nisn||'').toLowerCase().includes(term) ||
         (s.kelas||'').toLowerCase().includes(term)
-      ).slice(0, 12);
+      ).slice(0, 15);
       listEl.innerHTML = filtered.map(s => `
         <button type="button" onclick="selectPickerStudent('${prefix}','${s.id}')" class="w-full text-left px-2.5 py-1.5 hover:bg-blue-50 border-b text-[11px] flex justify-between">
           <span><b>${escapeHtml(s.nama)}</b> (${escapeHtml(s.nisn)})</span>
@@ -896,7 +898,6 @@
       const presList = state.prestasi.filter(p => p.studentId === siswa.id);
       const bkList = state.bk.filter(b => b.studentId === siswa.id);
       const lvl = getKesianganLevel(kesList.length);
-      const canUpload = currentUser.role === 'siswa' && state.settings.allowStudentPhotoUpload;
       const wali = state.settings.waliKelas?.[siswa.kelas] || { nama: '-', nip: '-' };
       const ann = state.settings.announcementCurrent || { html: '', updatedAt: '' };
       const annHistory = state.settings.announcementHistory || [];
@@ -914,14 +915,13 @@
         </div>
         <div class="bg-white rounded-2xl shadow-sm p-4 mb-3">
           <div class="flex gap-3 items-center">
-            <div class="w-20 h-20 rounded-xl bg-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center text-2xl font-bold text-slate-400">${siswa.foto ? `<img src="${siswa.foto}" class="w-full h-full object-cover"/>` : escapeHtml(siswa.nama.charAt(0))}</div>
+            <div class="w-14 h-14 rounded-xl bg-blue-100 text-blue-700 flex-shrink-0 flex items-center justify-center text-xl font-bold">${escapeHtml(siswa.nama.charAt(0))}</div>
             <div class="flex-1 min-w-0">
               <h2 class="font-bold text-base text-slate-800 truncate">${escapeHtml(siswa.nama)}</h2>
               <p class="text-xs text-slate-500">NISN: ${escapeHtml(siswa.nisn)}</p>
               <p class="text-xs text-slate-500">Kelas: <span class="font-semibold text-blue-600">${escapeHtml(siswa.kelas)}</span> • JK: ${escapeHtml(siswa.jk)}</p>
             </div>
           </div>
-          ${canUpload ? `<label class="mt-3 block text-center bg-blue-50 text-blue-700 text-xs font-semibold py-2 px-3 rounded-xl cursor-pointer active:bg-blue-100">📷 ${siswa.foto ? 'Ganti Foto Profil' : 'Upload Foto Profil'}<input type="file" accept="image/*" class="hidden" onchange="uploadFotoSiswa('${siswa.id}', this)" /></label>` : (currentUser.role === 'siswa' && !state.settings.allowStudentPhotoUpload ? `<p class="mt-2 text-[11px] text-center text-slate-400">Upload foto dinonaktifkan oleh Admin.</p>` : '')}
           <div class="mt-3 pt-3 border-t grid grid-cols-2 gap-y-2 text-xs">
             <div><span class="text-slate-400 block">Tempat, Tgl Lahir</span><span class="font-medium">${escapeHtml(siswa.tempatLahir)}, ${escapeHtml(siswa.tanggalLahir)}</span></div>
             <div><span class="text-slate-400 block">Alamat</span><span class="font-medium">${escapeHtml(siswa.alamat || '-')}</span></div>
@@ -932,7 +932,7 @@
         </div>
         <div class="bg-white rounded-2xl shadow-sm p-4 mb-3">
           <div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm">⏰ Histori Kesiangan</h3><span class="text-xs font-bold px-2.5 py-1 rounded-full border ${lvl.badge}">${kesList.length}x • ${lvl.label}</span></div>
-          ${kesList.length === 0 ? `<p class="text-xs text-slate-400">Tidak ada catatan kesiangan.</p>` : `<div class="space-y-2">${kesList.map(k => `<div class="p-2.5 rounded-xl bg-slate-50 border flex gap-2 items-center text-xs">${k.foto ? `<img src="${k.foto}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0"/>` : ''}<div class="flex-1"><p class="font-semibold text-slate-700">${escapeHtml(k.tanggal)} — Jam ${escapeHtml(k.jam)}</p><p class="text-slate-500">${escapeHtml(k.alasan || 'Tanpa keterangan')}</p></div></div>`).join('')}</div>`}
+          ${kesList.length === 0 ? `<p class="text-xs text-slate-400">Tidak ada catatan kesiangan.</p>` : `<div class="space-y-2">${kesList.map(k => `<div class="p-2.5 rounded-xl bg-slate-50 border text-xs"><p class="font-semibold text-slate-700">${escapeHtml(k.tanggal)} — Jam ${escapeHtml(k.jam)}</p><p class="text-slate-500">${escapeHtml(k.alasan || 'Tanpa keterangan')}</p></div>`).join('')}</div>`}
         </div>
         <div class="bg-white rounded-2xl shadow-sm p-4 mb-3">
           <h3 class="font-bold text-sm mb-2">🏆 Histori Prestasi (${presList.length})</h3>
@@ -968,35 +968,32 @@
       printReport('Biodata & Histori Siswa SMAN 6 Pandeglang', `Nama: ${s.nama} | Kelas: ${s.kelas}`, body, orient, buildTtd3Role(wali));
     }
 
-    async function uploadFotoSiswa(studentId, input) {
-      if (!(currentUser.role === 'siswa' && state.settings.allowStudentPhotoUpload)) return showToast('Hanya siswa sendiri yang dapat mengunggah foto.');
-      const file = input.files?.[0];
-      if (!file) return;
-      const b64 = await compressImage(file, 320, 0.55);
-      const s = state.students.find(x => x.id === studentId);
-      if (s) {
-        s.foto = b64;
-        enqueueSync('students', 'upsert', {
-          id: s.id, nama: s.nama, nipd: s.nipd, jk: s.jk, nisn: s.nisn,
-          tempat_lahir: s.tempatLahir, tanggal_lahir: s.tanggalLahir, kelas: s.kelas,
-          alamat: s.alamat, kecamatan: s.kecamatan, hp: s.hp, foto: s.foto,
-          updated_at: new Date().toISOString()
-        });
-        saveState();
-        renderPage();
-      }
-    }
-
     // ---------- 2. KESIANGAN ----------
-    function renderKesiangan() {
-      const today = new Date().toISOString().slice(0, 10);
+    function renderKesianganListHtml() {
+      const q = (window._kesSearch || '').toLowerCase();
       const isSuper = currentUser.role === 'superadmin';
       const isPiket = currentUser.role === 'gurupiket';
-      const q = (window._kesSearch || '').toLowerCase();
+      const today = new Date().toISOString().slice(0, 10);
       const filtered = state.kesiangan.filter(k => {
         const s = state.students.find(x => x.id === k.studentId) || {};
         return (s.nama||'').toLowerCase().includes(q) || (s.nisn||'').toLowerCase().includes(q) || (k.tanggal||'').includes(q) || (k.alasan||'').toLowerCase().includes(q);
       }).sort((a,b) => b.tanggal.localeCompare(a.tanggal));
+
+      return filtered.length === 0 ? `<p class="text-xs text-slate-400">Tidak ada data.</p>` : `<div class="space-y-2 text-xs">${filtered.map(k => {
+        const s = state.students.find(x => x.id === k.studentId) || { nama: '?', kelas: '-' };
+        const canDelete = isSuper || (isPiket && k.tanggal === today);
+        return `<div class="flex items-center gap-2 p-2 border rounded-xl bg-slate-50"><div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">⏰</div><div class="flex-1"><p class="font-bold text-slate-800">${escapeHtml(s.nama)} <span class="text-blue-600">(${escapeHtml(s.kelas)})</span></p><p class="text-slate-500">${escapeHtml(k.tanggal)} • Jam ${escapeHtml(k.jam)} • ${escapeHtml(k.alasan || '-')}</p></div>${canDelete ? `<button onclick="hapusItem('kesiangan','${k.id}')" class="text-red-500 px-2 py-1 font-bold">✕</button>` : `<span class="text-[10px] text-slate-400">🔒</span>`}</div>`;
+      }).join('')}</div>`;
+    }
+
+    function updateKesianganList() {
+      const el = document.getElementById('kes-list-wrap');
+      if (el) el.innerHTML = renderKesianganListHtml();
+    }
+
+    function renderKesiangan() {
+      const today = new Date().toISOString().slice(0, 10);
+      const isPiket = currentUser.role === 'gurupiket';
 
       return `
         <div class="flex justify-between items-center mb-2">
@@ -1012,37 +1009,29 @@
             </div>
             <div><label class="font-semibold text-slate-600">Cari & Pilih Siswa</label>${studentPickerHtml('kes')}</div>
             <div><label class="font-semibold text-slate-600">Alasan / Keterangan</label><input id="kes-alasan" type="text" placeholder="Misal: Terlambat masuk" class="w-full mt-1 border rounded-lg px-2.5 py-2" /></div>
-            <div><label class="font-semibold text-slate-600">Foto Dokumentasi</label><input id="kes-foto" type="file" accept="image/*" capture="environment" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-xs" /></div>
             <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-2.5 rounded-xl text-sm">Simpan Kesiangan</button>
           </form>
         </div>
         <div class="bg-white rounded-2xl shadow-sm p-4">
           <div class="flex justify-between items-center mb-2">
-            <h3 class="font-bold text-xs">Daftar Kesiangan (${filtered.length})</h3>
-            <input value="${escapeHtml(window._kesSearch||'')}" oninput="window._kesSearch=this.value; renderPage()" placeholder="🔍 Cari nama/alasan..." class="border rounded-lg px-2 py-1 text-xs w-40 bg-slate-50" />
+            <h3 class="font-bold text-xs">Daftar Kesiangan</h3>
+            <input value="${escapeHtml(window._kesSearch||'')}" oninput="clearTimeout(window._kt); window._kesSearch=this.value; window._kt=setTimeout(updateKesianganList, 250)" placeholder="🔍 Cari nama/alasan..." class="border rounded-lg px-2 py-1 text-xs w-40 bg-slate-50" />
           </div>
-          ${filtered.length === 0 ? `<p class="text-xs text-slate-400">Tidak ada data.</p>` : `<div class="space-y-2 text-xs">${filtered.map(k => {
-            const s = state.students.find(x => x.id === k.studentId) || { nama: '?', kelas: '-' };
-            const canDelete = isSuper || (isPiket && k.tanggal === today);
-            return `<div class="flex items-center gap-2 p-2 border rounded-xl bg-slate-50">${k.foto ? `<img src="${k.foto}" class="w-11 h-11 rounded-lg object-cover"/>` : `<div class="w-11 h-11 rounded-lg bg-slate-200 flex items-center justify-center text-slate-500">⏰</div>`}<div class="flex-1"><p class="font-bold text-slate-800">${escapeHtml(s.nama)} <span class="text-blue-600">(${escapeHtml(s.kelas)})</span></p><p class="text-slate-500">${escapeHtml(k.tanggal)} • Jam ${escapeHtml(k.jam)} • ${escapeHtml(k.alasan || '-')}</p></div>${canDelete ? `<button onclick="hapusItem('kesiangan','${k.id}')" class="text-red-500 px-2 py-1 font-bold">✕</button>` : `<span class="text-[10px] text-slate-400">🔒</span>`}</div>`;
-          }).join('')}</div>`}
+          <div id="kes-list-wrap">${renderKesianganListHtml()}</div>
         </div>
       `;
     }
 
-    async function simpanKesiangan(e) {
+    function simpanKesiangan(e) {
       e.preventDefault();
       const sid = document.getElementById('kes-val').value;
       if (!sid) return showToast('Cari dan pilih siswa terlebih dahulu!');
       const today = new Date().toISOString().slice(0,10);
       const tglVal = currentUser.role === 'gurupiket' ? today : document.getElementById('kes-tgl').value;
-      const fotoInput = document.getElementById('kes-foto');
-      let foto = '';
-      if (fotoInput.files?.[0]) foto = await compressImage(fotoInput.files[0], 400, 0.55);
-      const item = { id: uid('K'), studentId: sid, tanggal: tglVal, jam: document.getElementById('kes-jam').value, alasan: document.getElementById('kes-alasan').value.trim(), foto, updated_at: new Date().toISOString() };
+      const item = { id: uid('K'), studentId: sid, tanggal: tglVal, jam: document.getElementById('kes-jam').value, alasan: document.getElementById('kes-alasan').value.trim(), updated_at: new Date().toISOString() };
       state.kesiangan.push(item);
-      enqueueSync('kesiangan', 'upsert', { id: item.id, student_id: item.studentId, tanggal: item.tanggal, jam: item.jam, alasan: item.alasan, foto: item.foto, updated_at: item.updated_at });
-      saveState();
+      enqueueSync('kesiangan', 'upsert', { id: item.id, student_id: item.studentId, tanggal: item.tanggal, jam: item.jam, alasan: item.alasan, updated_at: item.updated_at });
+      saveState(true);
       showToast('Kesiangan disimpan');
       renderPage();
     }
@@ -1053,21 +1042,35 @@
         return p.length === 3 && Number(p[0]) === year && months.includes(Number(p[1]));
       });
       const label = months.map(m => MONTH_NAMES[m-1]).join(', ') + ' ' + year;
+      const uniqueKelas = [...new Set(list.map(k => (state.students.find(x => x.id === k.studentId) || {}).kelas).filter(Boolean))];
+      const wali = uniqueKelas.length === 1 ? (state.settings.waliKelas?.[uniqueKelas[0]] || null) : null;
       const rowsHtml = list.map((k, i) => {
         const s = state.students.find(x => x.id === k.studentId) || {};
         return `<tr><td class="text-center">${i+1}</td><td>${escapeHtml(k.tanggal)}</td><td class="text-center">${escapeHtml(k.jam)}</td><td>${escapeHtml(s.nama||'-')}</td><td class="text-center">${escapeHtml(s.kelas||'-')}</td><td>${escapeHtml(s.nisn||'-')}</td><td>${escapeHtml(k.alasan||'-')}</td></tr>`;
       }).join('') || `<tr><td colspan="7" class="text-center">Tidak ada data</td></tr>`;
       printReport('Data Siswa Kesiangan SMAN 6 Pandeglang', `Periode: ${label} (Total: ${list.length} kejadian)`,
-        `<table class="data"><thead><tr><th>No</th><th>Tanggal</th><th>Jam</th><th>Nama Siswa</th><th>Kelas</th><th>NISN</th><th>Alasan</th></tr></thead><tbody>${rowsHtml}</tbody></table>`, orient, buildTtd3Role());
+        `<table class="data"><thead><tr><th>No</th><th>Tanggal</th><th>Jam</th><th>Nama Siswa</th><th>Kelas</th><th>NISN</th><th>Alasan</th></tr></thead><tbody>${rowsHtml}</tbody></table>`, orient, buildTtd3Role(wali));
     }
 
     // ---------- 3. PRESTASI (TTD 2 ORANG) ----------
-    function renderPrestasi() {
+    function renderPrestasiListHtml() {
       const q = (window._presSearch || '').toLowerCase();
       const filtered = state.prestasi.filter(p => {
         const s = state.students.find(x => x.id === p.studentId) || {};
         return (s.nama||'').toLowerCase().includes(q) || (p.namaLomba||'').toLowerCase().includes(q) || (p.tingkat||'').toLowerCase().includes(q) || (p.juara||'').toLowerCase().includes(q);
       });
+      return `<div class="space-y-2 text-xs">${filtered.map(p => {
+        const s = state.students.find(x => x.id === p.studentId) || { nama: '?', kelas: '-' };
+        return `<div class="p-2.5 border rounded-xl bg-amber-50/60 flex justify-between items-start"><div><p class="font-bold text-slate-800">${escapeHtml(s.nama)} <span class="text-blue-600">(${escapeHtml(s.kelas)})</span></p><p class="text-amber-800 font-medium">${escapeHtml(p.namaLomba)} — ${escapeHtml(p.juara)} (${escapeHtml(p.tingkat)})</p><p class="text-slate-500">${escapeHtml(p.tanggal)} ${p.keterangan ? '• ' + escapeHtml(p.keterangan) : ''}</p></div><button onclick="hapusItem('prestasi','${p.id}')" class="text-red-500 font-bold px-1">✕</button></div>`;
+      }).join('') || '<p class="text-xs text-slate-400">Belum ada data</p>'}</div>`;
+    }
+
+    function updatePrestasiList() {
+      const el = document.getElementById('pres-list-wrap');
+      if (el) el.innerHTML = renderPrestasiListHtml();
+    }
+
+    function renderPrestasi() {
       return `
         <div class="flex justify-between items-center mb-2">
           <h2 class="font-bold text-sm text-slate-700">Data Prestasi Siswa</h2>
@@ -1097,13 +1100,10 @@
         </div>
         <div class="bg-white rounded-2xl shadow-sm p-4">
           <div class="flex justify-between items-center mb-2">
-            <h3 class="font-bold text-xs">Daftar Prestasi (${filtered.length})</h3>
-            <input value="${escapeHtml(window._presSearch||'')}" oninput="window._presSearch=this.value; renderPage()" placeholder="🔍 Cari nama/lomba..." class="border rounded-lg px-2 py-1 text-xs w-40 bg-slate-50" />
+            <h3 class="font-bold text-xs">Daftar Prestasi</h3>
+            <input value="${escapeHtml(window._presSearch||'')}" oninput="clearTimeout(window._pt); window._presSearch=this.value; window._pt=setTimeout(updatePrestasiList, 250)" placeholder="🔍 Cari nama/lomba..." class="border rounded-lg px-2 py-1 text-xs w-40 bg-slate-50" />
           </div>
-          <div class="space-y-2 text-xs">${filtered.map(p => {
-            const s = state.students.find(x => x.id === p.studentId) || { nama: '?', kelas: '-' };
-            return `<div class="p-2.5 border rounded-xl bg-amber-50/60 flex justify-between items-start"><div><p class="font-bold text-slate-800">${escapeHtml(s.nama)} <span class="text-blue-600">(${escapeHtml(s.kelas)})</span></p><p class="text-amber-800 font-medium">${escapeHtml(p.namaLomba)} — ${escapeHtml(p.juara)} (${escapeHtml(p.tingkat)})</p><p class="text-slate-500">${escapeHtml(p.tanggal)} ${p.keterangan ? '• ' + escapeHtml(p.keterangan) : ''}</p></div><button onclick="hapusItem('prestasi','${p.id}')" class="text-red-500 font-bold px-1">✕</button></div>`;
-          }).join('')}</div>
+          <div id="pres-list-wrap">${renderPrestasiListHtml()}</div>
         </div>
       `;
     }
@@ -1115,7 +1115,7 @@
       const item = { id: uid('P'), studentId: sid, namaLomba: document.getElementById('pres-nama').value.trim(), tingkat: document.getElementById('pres-tingkat').value, juara: document.getElementById('pres-juara').value.trim(), tanggal: document.getElementById('pres-tgl').value, keterangan: document.getElementById('pres-ket').value.trim(), updated_at: new Date().toISOString() };
       state.prestasi.unshift(item);
       enqueueSync('prestasi', 'upsert', { id: item.id, student_id: item.studentId, tanggal: item.tanggal, nama_lomba: item.namaLomba, tingkat: item.tingkat, juara: item.juara, keterangan: item.keterangan, updated_at: item.updated_at });
-      saveState();
+      saveState(true);
       showToast('Prestasi disimpan');
       renderPage();
     }
@@ -1148,7 +1148,7 @@
           enqueueSync('prestasi', 'upsert', { id: item.id, student_id: item.studentId, tanggal: item.tanggal, nama_lomba: item.namaLomba, tingkat: item.tingkat, juara: item.juara, keterangan: item.keterangan, updated_at: item.updated_at });
           count++;
         });
-        saveState();
+        saveState(true);
         showToast(`Import ${count} prestasi berhasil`);
         renderPage();
       };
@@ -1165,12 +1165,24 @@
     }
 
     // ---------- 4. BK / PELANGGARAN (TTD 4 ORANG) ----------
-    function renderBK() {
+    function renderBKListHtml() {
       const q = (window._bkSearch || '').toLowerCase();
       const filtered = state.bk.filter(b => {
         const s = state.students.find(x => x.id === b.studentId) || {};
         return (s.nama||'').toLowerCase().includes(q) || (b.kasus||'').toLowerCase().includes(q) || (b.kategori||'').toLowerCase().includes(q) || (b.sp||'').toLowerCase().includes(q);
       });
+      return `<div class="space-y-2 text-xs">${filtered.map(b => {
+        const s = state.students.find(x => x.id === b.studentId) || { nama: '?', kelas: '-' };
+        return `<div class="p-2.5 border rounded-xl bg-rose-50/50 flex justify-between items-start"><div><p class="font-bold text-slate-800">${escapeHtml(s.nama)} <span class="text-blue-600">(${escapeHtml(s.kelas)})</span> <span class="bg-rose-200 text-rose-800 px-1.5 py-0.5 rounded text-[10px]">${escapeHtml(b.sp)}</span></p><p class="text-rose-800 font-medium">${escapeHtml(b.kategori)}: ${escapeHtml(b.kasus)}</p><p class="text-slate-600">Tindak lanjut: ${escapeHtml(b.tindakLanjut)}</p><p class="text-slate-400">${escapeHtml(b.tanggal)}</p></div><button onclick="hapusItem('bk','${b.id}')" class="text-red-500 font-bold px-1">✕</button></div>`;
+      }).join('') || '<p class="text-xs text-slate-400">Belum ada data</p>'}</div>`;
+    }
+
+    function updateBKList() {
+      const el = document.getElementById('bk-list-wrap');
+      if (el) el.innerHTML = renderBKListHtml();
+    }
+
+    function renderBK() {
       return `
         <div class="flex justify-between items-center mb-2">
           <h2 class="font-bold text-sm text-slate-700">Catatan Pelanggaran / BK</h2>
@@ -1186,22 +1198,17 @@
             </div>
             <div><label class="font-semibold text-slate-600">Kasus</label><input id="bk-kasus" required type="text" class="w-full mt-1 border rounded-lg px-2.5 py-2" /></div>
             <div><label class="font-semibold text-slate-600">Tindak Lanjut</label><input id="bk-tindak" required type="text" class="w-full mt-1 border rounded-lg px-2.5 py-2" /></div>
-            <div class="grid grid-cols-2 gap-2">
-              <div><label class="font-semibold text-slate-600">Tanggal</label><input id="bk-tgl" type="date" value="${new Date().toISOString().slice(0,10)}" required class="w-full mt-1 border rounded-lg px-2.5 py-2" /></div>
-              <div><label class="font-semibold text-slate-600">Upload Surat</label><input id="bk-file" type="file" accept="image/*,.pdf" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-[11px]" /></div>
-            </div>
+            <div><label class="font-semibold text-slate-600">Tanggal</label><input id="bk-tgl" type="date" value="${new Date().toISOString().slice(0,10)}" required class="w-full mt-1 border rounded-lg px-2.5 py-2" /></div>
+            <div><label class="font-semibold text-slate-600">Keterangan Tambahan (No Surat/Catatan)</label><input id="bk-ket" type="text" class="w-full mt-1 border rounded-lg px-2.5 py-2" /></div>
             <button type="submit" class="w-full bg-rose-600 text-white font-semibold py-2.5 rounded-xl text-sm">Simpan BK</button>
           </form>
         </div>
         <div class="bg-white rounded-2xl shadow-sm p-4">
           <div class="flex justify-between items-center mb-2">
-            <h3 class="font-bold text-xs">Daftar BK (${filtered.length})</h3>
-            <input value="${escapeHtml(window._bkSearch||'')}" oninput="window._bkSearch=this.value; renderPage()" placeholder="🔍 Cari nama/kasus..." class="border rounded-lg px-2 py-1 text-xs w-40 bg-slate-50" />
+            <h3 class="font-bold text-xs">Daftar BK</h3>
+            <input value="${escapeHtml(window._bkSearch||'')}" oninput="clearTimeout(window._bt); window._bkSearch=this.value; window._bt=setTimeout(updateBKList, 250)" placeholder="🔍 Cari nama/kasus..." class="border rounded-lg px-2 py-1 text-xs w-40 bg-slate-50" />
           </div>
-          <div class="space-y-2 text-xs">${filtered.map(b => {
-            const s = state.students.find(x => x.id === b.studentId) || { nama: '?', kelas: '-' };
-            return `<div class="p-2.5 border rounded-xl bg-rose-50/50 flex justify-between items-start"><div><p class="font-bold text-slate-800">${escapeHtml(s.nama)} <span class="text-blue-600">(${escapeHtml(s.kelas)})</span> <span class="bg-rose-200 text-rose-800 px-1.5 py-0.5 rounded text-[10px]">${escapeHtml(b.sp)}</span></p><p class="text-rose-800 font-medium">${escapeHtml(b.kategori)}: ${escapeHtml(b.kasus)}</p><p class="text-slate-600">Tindak lanjut: ${escapeHtml(b.tindakLanjut)}</p><p class="text-slate-400">${escapeHtml(b.tanggal)}</p></div><button onclick="hapusItem('bk','${b.id}')" class="text-red-500 font-bold px-1">✕</button></div>`;
-          }).join('')}</div>
+          <div id="bk-list-wrap">${renderBKListHtml()}</div>
         </div>
       `;
     }
@@ -1210,20 +1217,12 @@
       e.preventDefault();
       const sid = document.getElementById('bk-val').value;
       if (!sid) return showToast('Pilih siswa terlebih dahulu!');
-      const fileInput = document.getElementById('bk-file');
-      const file = fileInput.files?.[0];
-      const finish = (dataUrl='') => {
-        const item = { id: uid('B'), studentId: sid, kategori: document.getElementById('bk-kategori').value, sp: document.getElementById('bk-sp').value, kasus: document.getElementById('bk-kasus').value.trim(), tindakLanjut: document.getElementById('bk-tindak').value.trim(), tanggal: document.getElementById('bk-tgl').value, fileSurat: dataUrl, updated_at: new Date().toISOString() };
-        state.bk.unshift(item);
-        enqueueSync('bk', 'upsert', { id: item.id, student_id: item.studentId, tanggal: item.tanggal, kategori: item.kategori, kasus: item.kasus, tindak_lanjut: item.tindakLanjut, sp: item.sp, file_surat: item.fileSurat, updated_at: item.updated_at });
-        saveState();
-        showToast('Catatan BK disimpan');
-        renderPage();
-      };
-      if (file) {
-        if (file.type.startsWith('image/')) compressImage(file, 400, 0.55).then(finish);
-        else { const r = new FileReader(); r.onload = ev => finish(ev.target.result); r.readAsDataURL(file); }
-      } else finish('');
+      const item = { id: uid('B'), studentId: sid, kategori: document.getElementById('bk-kategori').value, sp: document.getElementById('bk-sp').value, kasus: document.getElementById('bk-kasus').value.trim(), tindakLanjut: document.getElementById('bk-tindak').value.trim(), tanggal: document.getElementById('bk-tgl').value, keterangan: document.getElementById('bk-ket').value.trim(), updated_at: new Date().toISOString() };
+      state.bk.unshift(item);
+      enqueueSync('bk', 'upsert', { id: item.id, student_id: item.studentId, tanggal: item.tanggal, kategori: item.kategori, kasus: item.kasus, tindak_lanjut: item.tindakLanjut, sp: item.sp, keterangan: item.keterangan, updated_at: item.updated_at });
+      saveState(true);
+      showToast('Catatan BK disimpan');
+      renderPage();
     }
 
     function printBK(orient) {
@@ -1235,13 +1234,49 @@
         `<table class="data"><thead><tr><th>No</th><th>Tanggal</th><th>Nama Siswa</th><th>Kelas</th><th>Kategori</th><th>Kasus</th><th>SP</th><th>Tindak Lanjut</th></tr></thead><tbody>${rows}</tbody></table>`, orient, buildTtd4Role());
     }
 
-    // ---------- 5. DATABASE ----------
+    // ---------- 5. DATABASE (PAGINATION 50 + FAST SEARCH) ----------
     function getFilteredDatabase() {
       const q = (window._dbSearch || '').toLowerCase(), fKelas = window._dbFilterKelas || '', fJk = window._dbFilterJk || '', fKec = window._dbFilterKec || '';
       return state.students.filter(s => {
         const matchQ = (s.nama||'').toLowerCase().includes(q) || (s.nisn||'').toLowerCase().includes(q) || (s.nipd||'').toLowerCase().includes(q) || (s.alamat||'').toLowerCase().includes(q);
         return matchQ && (!fKelas || s.kelas === fKelas) && (!fJk || s.jk === fJk) && (!fKec || s.kecamatan === fKec);
       });
+    }
+
+    function renderDatabaseListHtml() {
+      const filtered = getFilteredDatabase();
+      const shown = filtered.slice(0, dbLimit);
+      if (!shown.length) return `<p class="text-center text-slate-400 py-3">Tidak ada data cocok.</p>`;
+      return `
+        <div class="space-y-2 text-xs">
+          ${shown.map((s, idx) => `
+            <div class="p-2.5 border rounded-xl bg-slate-50 flex justify-between items-center gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-800 truncate">${idx+1}. ${escapeHtml(s.nama)}</p>
+                <p class="text-slate-500">NISN: ${escapeHtml(s.nisn)} • ${escapeHtml(s.kelas)} • ${escapeHtml(s.jk)}</p>
+                <p class="text-[11px] text-slate-400 truncate">${escapeHtml(s.tempatLahir)}, ${escapeHtml(s.tanggalLahir)} • ${escapeHtml(s.alamat || '')}</p>
+              </div>
+              <div class="flex gap-1 flex-shrink-0">
+                <button onclick="openEditStudentModal('${s.id}')" class="bg-blue-100 text-blue-700 px-2 py-1 rounded-lg font-bold text-[11px]">✏️ Edit</button>
+                <button onclick="hapusItem('students','${s.id}')" class="bg-red-100 text-red-600 px-2 py-1 rounded-lg font-bold text-[11px]">✕</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        ${filtered.length > dbLimit ? `
+          <button onclick="dbLimit += 50; updateDatabaseList()" class="w-full mt-3 bg-blue-100 text-blue-700 font-semibold py-2 rounded-xl text-xs">
+            ⬇️ Muat 50 Lagi (${shown.length} / ${filtered.length})
+          </button>
+        ` : `<p class="text-center text-[10px] text-slate-400 mt-2">Menampilkan semua (${filtered.length} data)</p>`}
+      `;
+    }
+
+    function updateDatabaseList() {
+      const wrap = document.getElementById('db-list-wrap');
+      const count = document.getElementById('db-count-label');
+      const filtered = getFilteredDatabase();
+      if (count) count.textContent = `Database (${filtered.length}/${state.students.length})`;
+      if (wrap) wrap.innerHTML = renderDatabaseListHtml();
     }
 
     function renderDatabase() {
@@ -1252,7 +1287,7 @@
 
       return `
         <div class="flex justify-between items-center mb-2">
-          <h2 class="font-bold text-sm text-slate-700">Database (${filtered.length}/${state.students.length})</h2>
+          <h2 id="db-count-label" class="font-bold text-sm text-slate-700">Database (${filtered.length}/${state.students.length})</h2>
           <button onclick="openPrintModal('database')" class="bg-slate-800 text-white text-[11px] px-2.5 py-1.5 rounded-lg font-semibold">🖨️ Print</button>
         </div>
         <div class="bg-white rounded-2xl shadow-sm p-4 mb-3 text-xs space-y-2">
@@ -1261,17 +1296,17 @@
             <button onclick="exportExcelDatabase()" class="bg-emerald-600 text-white font-semibold py-2 px-3 rounded-xl text-center">📤 Export Excel</button>
           </div>
           <div class="flex gap-2">
-            <input value="${escapeHtml(window._dbSearch||'')}" oninput="window._dbSearch=this.value; renderPage()" placeholder="🔍 Search Nama/NISN/Alamat..." class="flex-1 border rounded-lg px-2.5 py-1.5 bg-slate-50" />
-            <button onclick="window._dbSearch=''; window._dbFilterKelas=''; window._dbFilterJk=''; window._dbFilterKec=''; renderPage()" class="bg-slate-200 px-2.5 py-1.5 rounded-lg font-semibold">Reset</button>
+            <input value="${escapeHtml(window._dbSearch||'')}" oninput="clearTimeout(window._dt); window._dbSearch=this.value; dbLimit=50; window._dt=setTimeout(updateDatabaseList, 250)" placeholder="🔍 Search Nama/NISN/Alamat..." class="flex-1 border rounded-lg px-2.5 py-1.5 bg-slate-50" />
+            <button onclick="window._dbSearch=''; window._dbFilterKelas=''; window._dbFilterJk=''; window._dbFilterKec=''; dbLimit=50; renderPage()" class="bg-slate-200 px-2.5 py-1.5 rounded-lg font-semibold">Reset</button>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
-            <select onchange="window._dbFilterKelas=this.value; renderPage()" class="border rounded-lg px-1.5 py-1.5 bg-slate-50 text-[11px]"><option value="">Semua Kelas</option>${kelasList.map(k => `<option value="${escapeHtml(k)}" ${k===fKelas?'selected':''}>${escapeHtml(k)}</option>`).join('')}</select>
-            <select onchange="window._dbFilterJk=this.value; renderPage()" class="border rounded-lg px-1.5 py-1.5 bg-slate-50 text-[11px]"><option value="">Semua JK</option><option value="L" ${fJk==='L'?'selected':''}>Laki-laki</option><option value="P" ${fJk==='P'?'selected':''}>Perempuan</option></select>
-            <select onchange="window._dbFilterKec=this.value; renderPage()" class="border rounded-lg px-1.5 py-1.5 bg-slate-50 text-[11px]"><option value="">Semua Kec.</option>${kecList.map(k => `<option value="${escapeHtml(k)}" ${k===fKec?'selected':''}>${escapeHtml(k)}</option>`).join('')}</select>
+            <select onchange="window._dbFilterKelas=this.value; dbLimit=50; updateDatabaseList()" class="border rounded-lg px-1.5 py-1.5 bg-slate-50 text-[11px]"><option value="">Semua Kelas</option>${kelasList.map(k => `<option value="${escapeHtml(k)}" ${k===fKelas?'selected':''}>${escapeHtml(k)}</option>`).join('')}</select>
+            <select onchange="window._dbFilterJk=this.value; dbLimit=50; updateDatabaseList()" class="border rounded-lg px-1.5 py-1.5 bg-slate-50 text-[11px]"><option value="">Semua JK</option><option value="L" ${fJk==='L'?'selected':''}>Laki-laki</option><option value="P" ${fJk==='P'?'selected':''}>Perempuan</option></select>
+            <select onchange="window._dbFilterKec=this.value; dbLimit=50; updateDatabaseList()" class="border rounded-lg px-1.5 py-1.5 bg-slate-50 text-[11px]"><option value="">Semua Kec.</option>${kecList.map(k => `<option value="${escapeHtml(k)}" ${k===fKec?'selected':''}>${escapeHtml(k)}</option>`).join('')}</select>
           </div>
         </div>
         <div class="bg-white rounded-2xl shadow-sm p-4">
-          <div class="space-y-2 text-xs">${filtered.map((s, idx) => `<div class="p-2.5 border rounded-xl bg-slate-50 flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-bold text-slate-800 truncate">${idx+1}. ${escapeHtml(s.nama)}</p><p class="text-slate-500">NISN: ${escapeHtml(s.nisn)} • ${escapeHtml(s.kelas)} • ${escapeHtml(s.jk)}</p><p class="text-[11px] text-slate-400 truncate">${escapeHtml(s.tempatLahir)}, ${escapeHtml(s.tanggalLahir)} • ${escapeHtml(s.alamat || '')}</p></div><div class="flex gap-1 flex-shrink-0"><button onclick="openEditStudentModal('${s.id}')" class="bg-blue-100 text-blue-700 px-2 py-1 rounded-lg font-bold text-[11px]">✏️ Edit</button><button onclick="hapusItem('students','${s.id}')" class="bg-red-100 text-red-600 px-2 py-1 rounded-lg font-bold text-[11px]">✕</button></div></div>`).join('') || '<p class="text-center text-slate-400 py-3">Tidak ada data cocok.</p>'}</div>
+          <div id="db-list-wrap">${renderDatabaseListHtml()}</div>
         </div>
       `;
     }
@@ -1321,11 +1356,11 @@
       s.tanggalLahir = document.getElementById('ed-tgl').value.trim();
       s.alamat = document.getElementById('ed-alamat').value.trim();
       s.kecamatan = document.getElementById('ed-kec').value.trim();
-      enqueueSync('students', 'upsert', { id: s.id, nama: s.nama, nipd: s.nipd, jk: s.jk, nisn: s.nisn, tempat_lahir: s.tempatLahir, tanggal_lahir: s.tanggalLahir, alamat: s.alamat, kecamatan: s.kecamatan, kelas: s.kelas, foto: s.foto, updated_at: new Date().toISOString() });
-      saveState();
+      enqueueSync('students', 'upsert', { id: s.id, nama: s.nama, nipd: s.nipd, jk: s.jk, nisn: s.nisn, tempat_lahir: s.tempatLahir, tanggal_lahir: s.tanggalLahir, alamat: s.alamat, kecamatan: s.kecamatan, kelas: s.kelas, updated_at: new Date().toISOString() });
+      saveState(true);
       closeModal();
       showToast('Data siswa diperbarui');
-      renderPage();
+      updateDatabaseList();
     }
 
     function importExcelDatabase(input) {
@@ -1352,17 +1387,16 @@
             if (!nisn || nisn === '-') nisn = 'NIPD' + String(r[colNipd] || noUrut).trim();
             let kelas = String(r[42] || '').trim();
             if (!/^(X|XI|XII)[-\s]?\d+/i.test(kelas)) { const found = r.find(c => /^(X|XI|XII)[-\s]?\d+$/i.test(String(c).trim())); kelas = found ? String(found).trim() : kelas; }
-            imported.push({ id: uid('S'), no: noUrut++, nama, nipd: String(r[colNipd]||'').trim(), jk: String(r[colJk]||'').trim(), nisn, tempatLahir: String(r[colTempat]||'').trim(), tanggalLahir: formatDate(r[colTgl]), alamat: String(r[colAlamat]||'').trim(), kecamatan: String(r[colKec]||'').trim(), hp: String(r[colHp]||'').trim(), namaAyah: String(r[colAyah]||'').trim(), namaIbu: String(r[colIbu]||'').trim(), kelas: kelas || '-', foto: '', updated_at: new Date().toISOString() });
+            imported.push({ id: uid('S'), no: noUrut++, nama, nipd: String(r[colNipd]||'').trim(), jk: String(r[colJk]||'').trim(), nisn, tempatLahir: String(r[colTempat]||'').trim(), tanggalLahir: formatDate(r[colTgl]), alamat: String(r[colAlamat]||'').trim(), kecamatan: String(r[colKec]||'').trim(), hp: String(r[colHp]||'').trim(), namaAyah: String(r[colAyah]||'').trim(), namaIbu: String(r[colIbu]||'').trim(), kelas: kelas || '-', updated_at: new Date().toISOString() });
           }
           if (!imported.length) return showToast('Tidak ada data terbaca.');
           state.students = imported;
-          imported.forEach(s => {
-            state.syncQueue.push({ id: uid('Q'), table: 'students', action: 'upsert', payload: { id: s.id, no: s.no, nama: s.nama, nipd: s.nipd, jk: s.jk, nisn: s.nisn, tempat_lahir: s.tempatLahir, tanggal_lahir: s.tanggalLahir, alamat: s.alamat, kecamatan: s.kecamatan, hp: s.hp, nama_ayah: s.namaAyah, nama_ibu: s.namaIbu, kelas: s.kelas, foto: s.foto, updated_at: s.updated_at }, ts: Date.now() });
-          });
-          saveState();
+          state.settings.pendingStudentsBulk = true;
+          dbLimit = 50;
+          saveState(true);
           selectedStudentId = state.students[0].id;
           showToast(`Import ${imported.length} siswa berhasil`);
-          if (navigator.onLine) syncWithSupabase(true);
+          if (navigator.onLine) syncWithSupabase(true, false);
           renderPage();
         } catch (err) { showToast('Gagal baca Excel: ' + err.message); }
       };
@@ -1386,88 +1420,7 @@
         `<table class="data"><thead><tr><th>No</th><th>Nama Siswa</th><th>NISN</th><th>JK</th><th>Kelas</th><th>Tempat, Tgl Lahir</th><th>Alamat</th></tr></thead><tbody>${rows}</tbody></table>`, orient, buildTtd3Role(wali));
     }
 
-    // ---------- 6. DATA SISWA ----------
-    function getFilteredSortedDataSiswa() {
-      const q = (window._dsSearch || '').toLowerCase(), fKelas = window._dsKelas || '', fJk = window._dsJk || '', sortBy = window._dsSort || 'nama-asc';
-      let list = state.students.filter(s => {
-        const matchQ = (s.nama||'').toLowerCase().includes(q) || (s.nisn||'').toLowerCase().includes(q) || (s.kelas||'').toLowerCase().includes(q);
-        return matchQ && (!fKelas || s.kelas === fKelas) && (!fJk || s.jk === fJk);
-      });
-      list.sort((a, b) => {
-        if (sortBy === 'nama-asc') return (a.nama||'').localeCompare(b.nama||'');
-        if (sortBy === 'nama-desc') return (b.nama||'').localeCompare(a.nama||'');
-        if (sortBy === 'kelas') return (a.kelas||'').localeCompare(b.kelas||'');
-        if (sortBy === 'tgl-asc') return (a.tanggalLahir||'').localeCompare(b.tanggalLahir||'');
-        if (sortBy === 'tgl-desc') return (b.tanggalLahir||'').localeCompare(a.tanggalLahir||'');
-        return 0;
-      });
-      return list;
-    }
-
-    function renderDataSiswa() {
-      const cols = state.settings.dataSiswaCols;
-      const colLabels = { nama: 'Nama', nisn: 'NISN', nipd: 'NIPD', tempatLahir: 'Tempat Lahir', tanggalLahir: 'Tanggal Lahir', kelas: 'Kelas', jk: 'JK', alamat: 'Alamat', kecamatan: 'Kecamatan', hp: 'HP', email: 'Email', namaAyah: 'Nama Ayah', namaIbu: 'Nama Ibu', sekolahAsal: 'Sekolah Asal' };
-      const kelasList = [...new Set(state.students.map(s => s.kelas).filter(Boolean))].sort();
-      const filtered = getFilteredSortedDataSiswa();
-
-      return `
-        <div class="flex justify-between items-center mb-2">
-          <h2 class="font-bold text-sm text-slate-700">Data Siswa (${filtered.length})</h2>
-          <button onclick="openPrintModal('data-siswa')" class="bg-slate-800 text-white text-[11px] px-2.5 py-1.5 rounded-lg font-semibold">🖨️ Print</button>
-        </div>
-        <div class="bg-white rounded-2xl shadow-sm p-3 mb-3 text-xs space-y-2">
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="exportDataSiswaExcel()" class="bg-emerald-600 text-white font-semibold py-2 px-2 rounded-xl">📤 Export Excel</button>
-            <button onclick="downloadTemplatePrestasi()" class="bg-amber-500 text-white font-semibold py-2 px-2 rounded-xl">📄 Template Prestasi</button>
-          </div>
-          <label class="block bg-blue-600 text-white text-center font-semibold py-2 px-2 rounded-xl cursor-pointer">📥 Import Prestasi (Excel)<input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importPrestasiExcel(this)" /></label>
-          <input id="search-datasiswa" value="${escapeHtml(window._dsSearch||'')}" oninput="window._dsSearch=this.value; renderPage()" placeholder="🔍 Cari Nama / NISN / Kelas..." class="w-full border rounded-xl px-3 py-2 text-xs bg-slate-50" />
-          <div class="grid grid-cols-3 gap-1.5">
-            <select onchange="window._dsKelas=this.value; renderPage()" class="border rounded-lg px-1.5 py-1.5 bg-slate-50 text-[11px]"><option value="">Semua Kelas</option>${kelasList.map(k => `<option value="${escapeHtml(k)}" ${k===window._dsKelas?'selected':''}>${escapeHtml(k)}</option>`).join('')}</select>
-            <select onchange="window._dsJk=this.value; renderPage()" class="border rounded-lg px-1.5 py-1.5 bg-slate-50 text-[11px]"><option value="">Semua JK</option><option value="L" ${window._dsJk==='L'?'selected':''}>Laki-laki</option><option value="P" ${window._dsJk==='P'?'selected':''}>Perempuan</option></select>
-            <select onchange="window._dsSort=this.value; renderPage()" class="border rounded-lg px-1.5 py-1.5 bg-slate-50 text-[11px]"><option value="nama-asc" ${window._dsSort==='nama-asc'?'selected':''}>Nama A-Z</option><option value="nama-desc" ${window._dsSort==='nama-desc'?'selected':''}>Nama Z-A</option><option value="kelas" ${window._dsSort==='kelas'?'selected':''}>Urut Kelas</option><option value="tgl-asc" ${window._dsSort==='tgl-asc'?'selected':''}>Tgl Lahir Tertua</option><option value="tgl-desc" ${window._dsSort==='tgl-desc'?'selected':''}>Tgl Lahir Termuda</option></select>
-          </div>
-        </div>
-        <div class="space-y-2.5 text-xs">${renderDataSiswaItems(filtered, cols, colLabels)}</div>
-      `;
-    }
-
-    function renderDataSiswaItems(list, cols, colLabels) {
-      if (!list.length) return `<div class="bg-white p-4 rounded-xl text-center text-slate-400">Tidak ada siswa ditemukan.</div>`;
-      return list.map((s, idx) => `
-        <div class="bg-white p-3 rounded-2xl shadow-sm border flex gap-3 items-center">
-          <div class="w-14 h-14 rounded-xl bg-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center font-bold text-slate-500">${s.foto ? `<img src="${s.foto}" class="w-full h-full object-cover"/>` : escapeHtml(s.nama.charAt(0))}</div>
-          <div class="flex-1 min-w-0">
-            <p class="font-bold text-slate-800 truncate">${idx+1}. ${escapeHtml(s.nama)}</p>
-            <div class="grid grid-cols-2 gap-x-2 text-[11px] text-slate-600 mt-1">${cols.map(c => `<div class="truncate"><span class="text-slate-400">${colLabels[c]}:</span> ${escapeHtml(s[c] || '-')}</div>`).join('')}</div>
-            <div class="mt-2"><button onclick="selectedStudentId='${s.id}'; saveSession(); switchPage('akun-siswa')" class="bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-[10px] font-semibold">Lihat Akun</button></div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function exportDataSiswaExcel() {
-      const list = getFilteredSortedDataSiswa();
-      const cols = state.settings.dataSiswaCols;
-      const rows = list.map((s, i) => { const obj = { No: i + 1 }; cols.forEach(c => obj[c] = s[c] || ''); return obj; });
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Data Siswa');
-      XLSX.writeFile(wb, 'Data_Siswa_SMAN6_Pandeglang.xlsx');
-    }
-
-    function printDataSiswa(orient) {
-      const list = getFilteredSortedDataSiswa();
-      const cols = state.settings.dataSiswaCols;
-      const colLabels = { nama: 'Nama', nisn: 'NISN', nipd: 'NIPD', tempatLahir: 'Tempat Lahir', tanggalLahir: 'Tanggal Lahir', kelas: 'Kelas', jk: 'JK', alamat: 'Alamat', kecamatan: 'Kecamatan', hp: 'HP', email: 'Email', namaAyah: 'Nama Ayah', namaIbu: 'Nama Ibu', sekolahAsal: 'Sekolah Asal' };
-      const head = `<tr><th>No</th>${cols.map(c => `<th>${colLabels[c]}</th>`).join('')}</tr>`;
-      const body = list.map((s, i) => `<tr><td class="text-center">${i+1}</td>${cols.map(c => `<td>${escapeHtml(s[c]||'-')}</td>`).join('')}</tr>`).join('');
-      const wali = window._dsKelas ? (state.settings.waliKelas?.[window._dsKelas] || null) : null;
-      printReport('Data Siswa SMAN 6 Pandeglang', `Total tampil: ${list.length} siswa`,
-        `<table class="data"><thead>${head}</thead><tbody>${body}</tbody></table>`, orient, buildTtd3Role(wali));
-    }
-
-    // ---------- 7. KALENDER ----------
+    // ---------- 6. KALENDER ----------
     function renderKalender() {
       const canEdit = currentUser.role === 'superadmin';
       const sorted = [...state.kalender].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
@@ -1490,7 +1443,7 @@
       const item = { id: uid('C'), tanggal: document.getElementById('kal-tgl').value, judul: document.getElementById('kal-judul').value.trim(), keterangan: document.getElementById('kal-ket').value.trim(), updated_at: new Date().toISOString() };
       state.kalender.push(item);
       enqueueSync('kalender', 'upsert', item);
-      saveState();
+      saveState(true);
       renderPage();
     }
 
@@ -1498,15 +1451,14 @@
       const sorted = [...state.kalender].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
       const rows = sorted.map((a,i)=>`<tr><td class="text-center">${i+1}</td><td class="text-center">${escapeHtml(a.tanggal)}</td><td><b>${escapeHtml(a.judul)}</b></td><td>${escapeHtml(a.keterangan||'-')}</td></tr>`).join('');
       printReport('Kalender Agenda Kesiswaan SMAN 6 Pandeglang', `Total: ${sorted.length} agenda`,
-        `<table class="data"><thead><tr><th>No</th><th>Tanggal</th><th>Nama Kegiatan</th><th>Keterangan</th></tr></thead><tbody>${rows}</tbody></table>`, orient, buildTtd3Role());
+        `<table class="data"><thead><tr><th>No</th><th>Tanggal</th><th>Nama Kegiatan</th><th>Keterangan</th></tr></thead><tbody>${rows}</tbody></table>`, orient, buildTtd2Role());
     }
 
-    // ---------- 8. SETTING (DENGAN HAK AKSES PER ROLE) ----------
+    // ---------- 7. SETTING ----------
     function renderSetting() {
-      const allCols = [['nama','Nama'], ['nisn','NISN'], ['nipd','NIPD'], ['tempatLahir','Tempat Lahir'], ['tanggalLahir','Tanggal Lahir'], ['kelas','Kelas'], ['jk','JK'], ['alamat','Alamat'], ['kecamatan','Kecamatan'], ['hp','HP'], ['email','Email'], ['namaAyah','Nama Ayah'], ['namaIbu','Nama Ibu'], ['sekolahAsal','Sekolah Asal']];
       const s = state.settings;
       const kelasList = [...new Set(state.students.map(x => x.kelas).filter(Boolean))].sort();
-      const allPages = ['dashboard', 'akun-siswa', 'kesiangan', 'prestasi', 'bk', 'database', 'data-siswa', 'kalender'];
+      const allPages = ['dashboard', 'akun-siswa', 'kesiangan', 'prestasi', 'bk', 'database', 'kalender'];
       const roleLabels = { gurubk: 'Guru BK', gurupiket: 'Guru Piket', guru: 'Guru (NIP)' };
 
       return `
@@ -1557,13 +1509,13 @@
           </div>
 
           <div class="bg-white rounded-2xl shadow-sm p-4 space-y-2">
-            <h3 class="font-bold text-sm">3. Data Wali Kelas (untuk Akun & Print)</h3>
+            <h3 class="font-bold text-sm">3. Data Wali Kelas</h3>
             <div class="space-y-1.5 max-h-48 overflow-y-auto">${kelasList.map(k => { const w = s.waliKelas?.[k] || { nama: '', nip: '' }; return `<div class="p-2 bg-slate-50 border rounded-lg grid grid-cols-3 gap-1 items-center"><span class="font-bold text-[11px]">${escapeHtml(k)}</span><input id="wk-nama-${k}" value="${escapeHtml(w.nama)}" placeholder="Nama Wali" class="border rounded px-1.5 py-1 text-[11px]" /><input id="wk-nip-${k}" value="${escapeHtml(w.nip)}" placeholder="NIP" class="border rounded px-1.5 py-1 text-[11px]" /></div>`; }).join('')}</div>
             <button onclick="saveWaliKelas()" class="w-full bg-blue-600 text-white font-semibold py-2 rounded-xl">💾 Simpan Wali Kelas</button>
           </div>
 
           <div class="bg-white rounded-2xl shadow-sm p-4 space-y-2">
-            <h3 class="font-bold text-sm">4. Pengumuman / Informasi (Akun Siswa)</h3>
+            <h3 class="font-bold text-sm">4. Pengumuman / Informasi</h3>
             <div class="flex flex-wrap gap-1 p-1.5 bg-slate-100 rounded-t-lg border border-b-0 text-[11px]">
               <button type="button" onclick="execAnn('bold')" class="px-2 py-1 bg-white border rounded font-bold">B</button>
               <button type="button" onclick="execAnn('italic')" class="px-2 py-1 bg-white border rounded italic">I</button>
@@ -1611,20 +1563,13 @@
           </div>
 
           <div class="bg-white rounded-2xl shadow-sm p-4">
-            <h3 class="font-bold text-sm mb-2">8. Kolom Data Siswa & Izin Upload Foto</h3>
-            <label class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border mb-2"><input id="set-allowPhoto" type="checkbox" ${s.allowStudentPhotoUpload ? 'checked' : ''} /><span class="font-medium">Izinkan Siswa Upload Foto Sendiri</span></label>
-            <div class="grid grid-cols-2 gap-1.5">${allCols.map(([k, label]) => `<label class="flex items-center gap-1.5 p-1.5 border rounded-lg bg-slate-50 text-[11px]"><input type="checkbox" class="col-cb" value="${k}" ${s.dataSiswaCols.includes(k)?'checked':''} /><span>${label}</span></label>`).join('')}</div>
-            <button onclick="saveColumnSettings()" class="mt-2 w-full bg-blue-600 text-white font-semibold py-2 rounded-xl">💾 Simpan Kolom & Izin Foto</button>
-          </div>
-
-          <div class="bg-white rounded-2xl shadow-sm p-4">
-            <h3 class="font-bold text-sm mb-2">9. Reset Password Siswa (Cari Nama)</h3>
+            <h3 class="font-bold text-sm mb-2">8. Reset Password Siswa (Cari Nama)</h3>
             ${studentPickerHtml('resetpw')}
             <button onclick="resetPassSiswaFromPicker()" class="mt-2 w-full bg-amber-500 text-white py-2 rounded-xl font-semibold">Reset Password Siswa ke 123456</button>
           </div>
 
           <div class="bg-white rounded-2xl shadow-sm p-4">
-            <h3 class="font-bold text-sm mb-2">10. Backup / Restore Data Lokal</h3>
+            <h3 class="font-bold text-sm mb-2">9. Backup / Restore Data Lokal</h3>
             <div class="grid grid-cols-2 gap-2">
               <button onclick="backupJSON()" class="bg-emerald-600 text-white py-2 rounded-xl font-semibold">💾 Backup JSON</button>
               <label class="bg-slate-700 text-white py-2 rounded-xl font-semibold text-center cursor-pointer">📂 Restore JSON<input type="file" accept=".json" class="hidden" onchange="restoreJSON(this)" /></label>
@@ -1644,7 +1589,7 @@
       state.settings.schoolName = document.getElementById('set-schoolName').value.trim();
       state.settings.logoHeight = Number(document.getElementById('set-logoHeight').value) || 64;
       state.settings.kopHtml = document.getElementById('kop-editor').innerHTML;
-      saveState(); applyTheme(); showToast('Identitas & Kop disimpan');
+      saveState(true); applyTheme(); showToast('Identitas & Kop disimpan');
     }
 
     function saveSettingSection2() {
@@ -1652,7 +1597,7 @@
       state.settings.wakasekKesiswaan = { nama: document.getElementById('set-wakNama').value.trim(), nip: document.getElementById('set-wakNip').value.trim() };
       state.settings.koordinatorBK = { nama: document.getElementById('set-bkNama').value.trim(), nip: document.getElementById('set-bkNip').value.trim() };
       state.settings.kepalaSekolah = { nama: document.getElementById('set-kepNama').value.trim(), nip: document.getElementById('set-kepNip').value.trim() };
-      saveState(); showToast('Penandatangan disimpan');
+      saveState(true); showToast('Penandatangan disimpan');
     }
 
     function saveWaliKelas() {
@@ -1664,7 +1609,7 @@
         if (nama || nip) wk[k] = { nama, nip };
       });
       state.settings.waliKelas = wk;
-      saveState(); showToast('Data Wali Kelas disimpan');
+      saveState(true); showToast('Data Wali Kelas disimpan');
     }
 
     function saveAnnouncement() {
@@ -1672,9 +1617,9 @@
       const nowStr = new Date().toLocaleString('id-ID', { dateStyle:'medium', timeStyle:'short' });
       state.settings.announcementCurrent = { html, updatedAt: nowStr, sender: currentUser?.nama || 'Admin' };
       state.settings.announcementHistory = [{ id: uid('A'), html, sentAt: nowStr, sender: currentUser?.nama || 'Admin' }, ...(state.settings.announcementHistory || [])].slice(0, 20);
-      saveState();
+      saveState(true);
       enqueueSync('app_settings', 'upsert', { id: 'global', data: state.settings });
-      showToast('Pengumuman dikirim ke Akun Siswa');
+      showToast('Pengumuman dikirim');
     }
 
     function saveSystemAccountsAndAccess() {
@@ -1683,34 +1628,38 @@
       newUsers['superadmin'] = { role: 'superadmin', nama: 'Super Admin', pass: saPass };
       Object.keys(state.users).forEach(k => {
         const r = state.users[k].role;
-        if (r === 'gurubk' || r === 'gurupiket') newUsers[k] = state.users[k];
-        else if (r === 'guru' || r === 'siswa') newUsers[k] = state.users[k];
+        if (r !== 'superadmin') newUsers[k] = state.users[k];
       });
       state.users = newUsers;
       ['gurubk', 'gurupiket', 'guru'].forEach(role => {
-        const checked = Array.from(document.querySelectorAll(`.role-cb-${role}:checked`)).map(cb => cb.value);
-        state.settings.roleAccess[role] = checked;
+        state.settings.roleAccess[role] = Array.from(document.querySelectorAll(`.role-cb-${role}:checked`)).map(cb => cb.value);
       });
-      saveState();
+      saveState(true);
       enqueueSync('app_settings', 'upsert', { id: 'global', data: state.settings });
       showToast('Akun & Hak Akses disimpan');
     }
 
-    function saveBackgroundSettings() { saveState(); applyTheme(); showToast('Background disimpan'); }
+    function saveBackgroundSettings() { saveState(true); applyTheme(); showToast('Background disimpan'); }
 
-    function saveColumnSettings() {
-      state.settings.allowStudentPhotoUpload = document.getElementById('set-allowPhoto').checked;
-      state.settings.dataSiswaCols = Array.from(document.querySelectorAll('.col-cb:checked')).map(cb => cb.value);
-      saveState(); showToast('Pengaturan kolom disimpan');
-    }
-
-    async function uploadBgSetting(input, key) {
+    function uploadBgSetting(input, key) {
       const file = input.files?.[0];
       if (!file) return;
-      const maxW = (key === 'logoLeft' || key === 'logoRight') ? 300 : 800;
-      const b64 = await compressImage(file, maxW, 0.68);
-      state.settings[key] = b64;
-      saveState(); applyTheme(); renderPage(); showToast('Gambar diperbarui');
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = (key === 'logoLeft' || key === 'logoRight') ? 250 : 700;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          state.settings[key] = canvas.toDataURL('image/jpeg', 0.65);
+          saveState(true); applyTheme(); renderPage(); showToast('Gambar diperbarui');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function downloadTemplateGuru() {
@@ -1741,7 +1690,7 @@
             count++;
           }
         }
-        saveState(); showToast(`Import ${count} guru berhasil`); renderPage();
+        saveState(true); showToast(`Import ${count} guru berhasil`); renderPage();
       };
       reader.readAsArrayBuffer(file);
     }
@@ -1751,7 +1700,7 @@
       const nama = prompt('Nama Guru:') || 'Guru';
       state.gurus.push({ nip, nama });
       enqueueSync('gurus', 'upsert', { nip, nama });
-      saveState(); renderPage();
+      saveState(true); renderPage();
     }
 
     function hapusGuru(nip) {
@@ -1759,10 +1708,10 @@
       state.gurus = state.gurus.filter(g => g.nip !== nip);
       delete state.users['guru_' + nip];
       enqueueSync('gurus', 'delete', { nip });
-      saveState(); renderPage();
+      saveState(true); renderPage();
     }
 
-    function resetPassGuru(nip) { state.users['guru_' + nip] = { pass: '123456' }; saveState(); showToast('Password guru direset ke 123456'); }
+    function resetPassGuru(nip) { state.users['guru_' + nip] = { pass: '123456' }; saveState(true); showToast('Password guru direset ke 123456'); }
 
     function resetPassSiswaFromPicker() {
       const sid = document.getElementById('resetpw-val').value;
@@ -1770,14 +1719,14 @@
       const s = state.students.find(x => x.id === sid);
       if (!s) return;
       state.users['siswa_' + s.nisn] = { pass: '123456' };
-      saveState(); showToast(`Password ${s.nama} direset ke 123456`);
+      saveState(true); showToast(`Password ${s.nama} direset ke 123456`);
     }
 
     function openChangePassModal() {
       const baru = prompt('Password baru (min 4 karakter):');
       if (!baru || baru.length < 4) return showToast('Minimal 4 karakter.');
       state.users['siswa_' + currentUser.username] = { pass: baru };
-      saveState(); showToast('Password diubah');
+      saveState(true); showToast('Password diubah');
     }
 
     function hapusItem(collection, id) {
@@ -1793,7 +1742,9 @@
       else if (collection === 'prestasi') enqueueSync('prestasi', 'delete', { id });
       else if (collection === 'bk') enqueueSync('bk', 'delete', { id });
       else if (collection === 'kalender') enqueueSync('kalender', 'delete', { id });
-      saveState(); renderPage();
+      saveState(true);
+      if (activePage === 'database') updateDatabaseList();
+      else renderPage();
     }
 
     function backupJSON() {
@@ -1804,7 +1755,7 @@
     function restoreJSON(input) {
       const file = input.files?.[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => { try { state = JSON.parse(e.target.result); saveState(); showToast('Data direstore'); renderPage(); } catch (err) { showToast('File JSON tidak valid.'); } };
+      reader.onload = (e) => { try { state = JSON.parse(e.target.result); saveState(true); showToast('Data direstore'); renderPage(); } catch (err) { showToast('File JSON tidak valid.'); } };
       reader.readAsText(file);
     }
 
@@ -1818,7 +1769,7 @@
       const allowed = getAllowedPages();
       if (!allowed.includes(activePage)) activePage = allowed[0] || 'dashboard';
       renderNav(); renderPage();
-      if (navigator.onLine) syncWithSupabase(true);
+      if (navigator.onLine) syncWithSupabase(true, false);
     }
   </script>
 </body>
